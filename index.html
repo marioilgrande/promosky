@@ -997,14 +997,40 @@
 
   /* === Slider locandine === */
   .poster-slider{ position:relative; width:100%; max-width:560px; }
-  .wa-testo-box{ width:100%; max-width:560px; display:flex; flex-direction:column; gap:6px; text-align:left; }
+  .wa-testo-box{ width:100%; max-width:560px; box-sizing:border-box; display:flex; flex-direction:column; gap:14px; text-align:left;
+    background:#fff; border:1px solid var(--border); border-radius:16px; padding:14px; box-shadow:0 2px 10px rgba(148,163,184,.25); }
+  .wa-campo{ display:flex; flex-direction:column; gap:6px; }
+  .wa-campo[hidden]{ display:none; }
+  .wa-testo-box input[type="text"]{ width:100%; box-sizing:border-box; font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;
+    padding:10px 12px; border:1px solid #f9a8d4; border-radius:12px; background:#fdf2f8; color:#111827; }
+  #preventivoLocBtn[hidden]{ display:none; }
+  .wa-hint{ font-size:12px; line-height:1.35; color:#6b7280; }
+  .wa-invia{ display:flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:50px; border:0; border-radius:999px;
+    background:#1fa855; color:#fff; font:800 16px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif; cursor:pointer;
+    box-shadow:0 8px 18px rgba(31,168,85,.35); transition:filter .12s ease, transform .08s ease; }
+  .wa-invia:hover{ filter:brightness(.95); }
+  .wa-invia:active{ transform:translateY(1px); }
+  .wa-invia:disabled{ opacity:.7; cursor:wait; }
+  .wa-azioni{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .wa-azioni .btn{ width:100%; min-height:44px; margin:0; padding:10px 8px; font-size:14px; white-space:nowrap; }
+  .wa-tutte{ display:flex; flex-direction:column; gap:8px; border-top:1px dashed var(--border); padding-top:12px; }
+  .wa-tutte-lab{ font-size:11px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:#6b7280; }
+  .wa-toast{ position:fixed; left:50%; bottom:calc(18px + env(safe-area-inset-bottom,0px)); transform:translateX(-50%); z-index:2147483000;
+    width:min(460px, calc(100vw - 32px)); box-sizing:border-box; background:#0f172a; color:#fff; border-radius:14px; padding:14px 40px 14px 16px;
+    box-shadow:0 14px 34px rgba(15,23,42,.35); font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif; text-align:left; }
+  .wa-toast b{ color:#86efac; }
+  .wa-toast .wt-azioni{ display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+  .wa-toast .wt-azioni button{ border:1px solid rgba(255,255,255,.35); background:transparent; color:#fff; border-radius:999px; padding:7px 12px; font:600 13px system-ui,sans-serif; cursor:pointer; }
+  .wa-toast .wt-azioni button.pri{ background:#25d366; border-color:#25d366; }
+  .wa-toast .wt-chiudi{ position:absolute; top:6px; right:8px; border:0; background:none; color:#cbd5e1; font-size:20px; cursor:pointer; padding:4px 6px; }
   .wa-testo-box textarea{ width:100%; box-sizing:border-box; font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;
     padding:10px 12px; border:1px solid var(--border); border-radius:12px; background:#fff; color:#111827; resize:vertical; }
   .wa-testo-box #waTesto{ background:#f0fdf4; border-color:#86efac; }
-  .wa-lab{ font-size:12px; font-weight:700; color:#374151; }
+  .wa-lab{ font-size:13px; font-weight:700; color:#111827; }
   .wa-riga{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
-  .wa-link{ border:0; background:none; color:#2563eb; font-weight:700; font-size:12px; cursor:pointer; padding:2px 4px; }
-  .wa-stato{ font-size:12px; color:#15803d; font-weight:600; }
+  .wa-link{ border:1px solid #c7d2fe; background:#eef2ff; color:#1d4ed8; border-radius:999px; font-weight:700; font-size:12px; cursor:pointer; padding:5px 10px; white-space:nowrap; flex:none; }
+  .wa-stato{ font-size:13px; color:#15803d; font-weight:600; text-align:center; }
+  .wa-stato:empty{ display:none; }
   .poster-slider .slider-arrow{
     position:absolute; top:50%; transform:translateY(-50%);
     z-index:2; width:36px; height:36px;
@@ -1186,24 +1212,37 @@
         <div id="sliderDots" style="display:flex; flex-wrap:wrap; gap:6px; justify-content:center; max-width:100%;"></div>
 
         <div class="wa-testo-box">
-          <label class="wa-lab" for="waFirma">✍️ Firma (negozio / agente) · resta salvata su questo dispositivo</label>
-          <textarea id="waFirma" rows="2" placeholder="Es. Sky Point Via Roma 10 · Mario 333 1234567"></textarea>
-          <div class="wa-riga">
-            <label class="wa-lab" for="waTesto">💬 Testo WhatsApp di questa locandina · puoi modificarlo</label>
-            <button type="button" class="wa-link" id="waRipristina">↺ Ripristina</button>
+          <div class="wa-campo" id="waClienteBox" hidden>
+            <label class="wa-lab" for="waCliente">👤 Nome cliente</label>
+            <input id="waCliente" type="text" maxlength="40" autocomplete="off" placeholder="Es. Mario Rossi">
+            <div class="wa-hint">Compare sulla locandina e nel messaggio. Lascialo vuoto per non indicarlo.</div>
           </div>
-          <textarea id="waTesto" rows="9"></textarea>
-          <div class="wa-riga">
-            <span id="waStato" class="wa-stato" role="status" aria-live="polite"></span>
-            <button class="btn" id="waCopiaBtn" type="button">📋 Copia testo</button>
+          <div class="wa-campo">
+            <label class="wa-lab" for="waFirma">✍️ Firma negozio / agente</label>
+            <textarea id="waFirma" rows="2" placeholder="Es. Sky Point Via Roma 10 · Mario 333 1234567"></textarea>
+            <div class="wa-hint">Resta salvata su questo dispositivo e viene aggiunta in fondo al messaggio.</div>
           </div>
-        </div>
-
-        <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-top:4px;">
-          <button class="btn secondary" id="downloadCurrentBtn" type="button">⬇️ Scarica questa</button>
-          <button class="btn secondary" id="downloadAllBtn" type="button">📦 Scarica tutte</button>
-          <button class="btn secondary" id="shareCurrentBtn" type="button">📤 Invia WhatsApp</button>
-          <button class="btn secondary" id="shareAllBtn" type="button">📤 Invia tutte WhatsApp</button>
+          <div class="wa-campo">
+            <div class="wa-riga">
+              <label class="wa-lab" for="waTesto">💬 Messaggio WhatsApp</label>
+              <button type="button" class="wa-link" id="waRipristina">↺ Ripristina</button>
+            </div>
+            <textarea id="waTesto" rows="8"></textarea>
+            <div class="wa-hint">Cambia con la locandina scelta · puoi modificarlo prima di inviare.</div>
+          </div>
+          <button class="wa-invia" id="shareCurrentBtn" type="button"><svg viewBox="0 0 32 32" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M16 3C8.8 3 3 8.7 3 15.8c0 2.3.6 4.5 1.8 6.5L3 29l6.9-1.8c1.9 1 4 1.6 6.1 1.6 7.2 0 13-5.7 13-12.8S23.2 3 16 3zm0 23.5c-1.9 0-3.8-.5-5.4-1.5l-.4-.2-4.1 1.1 1.1-4-.3-.4c-1.1-1.7-1.6-3.6-1.6-5.6C5.3 10 10.1 5.3 16 5.3S26.7 10 26.7 15.8 21.9 26.5 16 26.5zm5.9-8c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.4.3-.6.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.2 1.4 3.5c.2.2 2.4 3.6 5.8 5 .8.3 1.4.5 1.9.7.8.3 1.5.2 2.1.1.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4z"/></svg><span>Invia su WhatsApp</span></button>
+          <div class="wa-azioni">
+            <button class="btn secondary" id="waCopiaBtn" type="button">📋 Copia testo</button>
+            <button class="btn secondary" id="downloadCurrentBtn" type="button">⬇️ Scarica</button>
+          </div>
+          <div id="waStato" class="wa-stato" role="status" aria-live="polite"></div>
+          <div class="wa-tutte">
+            <div class="wa-tutte-lab">Tutte le locandine</div>
+            <div class="wa-azioni">
+              <button class="btn secondary" id="shareAllBtn" type="button">📤 Invia tutte</button>
+              <button class="btn secondary" id="downloadAllBtn" type="button">📦 Scarica tutte</button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -2152,6 +2191,7 @@
 
       <!-- CTA unico (solo non WiFi) -->
       <div class="result-card" id="contractCta" style="display:none">
+        <button class="btn secondary" id="preventivoLocBtn" type="button" hidden style="width:100%;margin-bottom:12px">🖼️ Crea locandina preventivo</button>
         <button class="btn" id="openContractBtn" type="button" style="width:100%">
           CONFERMA E INVIA
         </button>
@@ -3774,6 +3814,14 @@
     g = c.createLinearGradient(220, 0, 860, 0);
     ['rgba(255,106,0,0)', '#ff6a00', '#e6007e', '#7a3cff', '#2d8cff', 'rgba(45,140,255,0)'].forEach((col, i, a) => g.addColorStop(i / (a.length - 1), col));
     c.save(); c.shadowColor = 'rgba(230,0,126,.6)'; c.shadowBlur = 18; c.fillStyle = g; _locRR(c, 220, 372, 640, 6, 3); c.fill(); c.restore();
+    // preventivo: nome del cliente sotto il titolo
+    if(o.cliente){
+      const a = 'Preparata per ', b = o.cliente;
+      let cf = 40; while(_locLargh(c, a + b, MONT(800, cf)) > 860 && cf > 22) cf -= 2;
+      const wa = _locLargh(c, a, MONT(700, cf)), wb = _locLargh(c, b, MONT(800, cf)), x0 = 540 - (wa + wb) / 2;
+      _locTesto(c, a, x0, 440, MONT(700, cf), '#0b1a5c', 'left');
+      _locTesto(c, b, x0 + wa, 440, MONT(800, cf), '#c2006a', 'left');
+    }
 
     // --- nome prodotti nella pillola blu
     let fs = 46;
@@ -3791,16 +3839,29 @@
     // --- corpo: blocchi distribuiti tra testata e piede
     const n = o.riquadri.length, singolo = n === 1;
     const tw = singolo ? 760 : Math.min(300, (1000 - (n - 1) * 68) / n);
-    const imgH = singolo ? 400 : 280, tileH = imgH + 56;
-    const blocchi = [
-      { h: tileH, f: y => disegnaRiquadri(y) },
-      { h: Math.max(360, disegnaPrezzo(0, true)), f: y => disegnaPrezzo(y) },
-    ];
-    if(o.extra) blocchi.push({ h: 66, f: y => disegnaExtra(y) });
-    if(o.poi) blocchi.push({ h: 150, f: y => disegnaPoi(y) });
-    blocchi.push({ h: 170, f: y => disegnaInfo(y) });
+    let imgH = singolo ? 400 : 280, tileH = imgH + 56, kP = 1;
     const top = 640, bottom = LOC_H - 175;
-    const spazio = (bottom - top - blocchi.reduce((t, b) => t + b.h, 0)) / (blocchi.length + 1);
+    const altDett = o.dettaglio ? o.dettaglio.length * 50 + 80 : 0;
+    const creaBlocchi = () => {
+      const b = [
+        { h: tileH, f: y => disegnaRiquadri(y) },
+        { h: Math.max(360 * kP, disegnaPrezzo(0, true)), f: y => disegnaPrezzo(y) },
+      ];
+      if(o.dettaglio) b.push({ h: altDett, f: y => disegnaDettaglio(y) });
+      if(o.extra) b.push({ h: 66, f: y => disegnaExtra(y) });
+      if(o.poi) b.push({ h: 150, f: y => disegnaPoi(y) });
+      b.push({ h: 170, f: y => disegnaInfo(y) });
+      return b;
+    };
+    const spazioDi = b => (bottom - top - b.reduce((t, x) => t + x.h, 0)) / (b.length + 1);
+    let blocchi = creaBlocchi();
+    if(o.preventivo){
+      // il preventivo ha piu' righe: riduco immagini e prezzo finche' tutto respira
+      const passi = singolo ? [[400, 1], [340, 1], [300, .9], [260, .85], [220, .8]]
+                            : [[280, 1], [240, 1], [210, .9], [180, .85], [160, .8]];
+      for(const [h, k] of passi){ imgH = h; tileH = h + 56; kP = k; blocchi = creaBlocchi(); if(spazioDi(blocchi) >= 26) break; }
+    }
+    const spazio = spazioDi(blocchi);
 
     const immagini = await Promise.all(o.riquadri.map(_locImg));
     function disegnaRiquadri(y){
@@ -3829,9 +3890,9 @@
     }
     function disegnaPrezzo(y, soloAltezza){
       const [i, d] = Number(o.prezzo).toFixed(2).split('.');
-      const fI = MONT(900, 350), fD = MONT(900, 150), fM = MONT(800, 70);
+      const fI = MONT(900, Math.round(350 * kP)), fD = MONT(900, Math.round(150 * kP)), fM = MONT(800, Math.round(70 * kP));
       const wi = _locLargh(c, i, fI), wd = _locLargh(c, ',' + d + '€', fD), wm = _locLargh(c, '/mese', fM);
-      const tot = wi + 8 + Math.max(wd, wm), x0 = (LOC_W - tot) / 2, base = y + 262;
+      const tot = wi + 8 + Math.max(wd, wm), x0 = (LOC_W - tot) / 2, base = y + Math.round(262 * kP);
       // centesimi allineati alla cima del numero grande, "/mese" subito sotto
       const mI = _locMisura(c, i, fI), mD = _locMisura(c, ',' + d + '€', fD), mM = _locMisura(c, '/mese', fM);
       const bD = base - mI.asc + mD.asc, bM = bD + mD.desc + 14 + mM.asc;
@@ -3844,6 +3905,21 @@
       _locTesto(c, ',' + d + '€', x0 + wi + 8, bD, fD, '#ffffff', 'left');
       _locTesto(c, '/mese', x0 + wi + 12, bM, fM, '#4fd8ff', 'left');
       _locTesto(c, o.durata, 540, bDur, fDur, '#ffffff');
+    }
+    function disegnaDettaglio(y){
+      const w = 840, x0 = (LOC_W - w) / 2, h = altDett;
+      c.save(); c.shadowColor = 'rgba(51,150,255,.35)'; c.shadowBlur = 26;
+      c.fillStyle = 'rgba(8,26,122,.8)'; _locRR(c, x0, y, w, h, 26); c.fill(); c.restore();
+      c.save(); c.strokeStyle = 'rgba(120,190,255,.5)'; c.lineWidth = 2; _locRR(c, x0 + 1, y + 1, w - 2, h - 2, 26); c.stroke(); c.restore();
+      _locTesto(c, 'DETTAGLIO PREZZO MENSILE', 540, y + 46, MONT(800, 24), '#bcd6ff');
+      o.dettaglio.forEach(([lab, val], i) => {
+        const yy = y + 66 + i * 50 + 25;
+        if(i){ c.fillStyle = 'rgba(120,190,255,.25)'; c.fillRect(x0 + 36, yy - 26, w - 72, 2); }
+        const v = (i ? '+ ' : '') + _locEuro(val) + '€', fv = MONT(800, 32), wv = _locLargh(c, v, fv);
+        let lf = 30; while(_locLargh(c, lab, MONT(700, lf)) > w - 110 - wv && lf > 18) lf -= 1;
+        _locTesto(c, lab, x0 + 40, yy, MONT(700, lf), '#ffffff', 'left', 'middle');
+        _locTesto(c, v, x0 + w - 40, yy, fv, '#4fd8ff', 'right', 'middle');
+      });
     }
     function disegnaExtra(y){
       let ef = 32; while(_locLargh(c, o.extra, MONT(800, ef)) > 880 && ef > 20) ef -= 2;
@@ -3867,13 +3943,13 @@
     function disegnaInfo(y){
       const w = 488, h = 170;
       [[40, '⚙️', 'Attivazione', o.attivazione.testo, o.attivazione.nota, /gratis/i.test(o.attivazione.testo)],
-       [552, '📅', 'Valida fino al', o.scadenza, '', false]].forEach(([xx, ico, lab, val, nota, verde]) => {
+       [552, '📅', o.scadLab || 'Valida fino al', o.scadenza, '', false]].forEach(([xx, ico, lab, val, nota, verde]) => {
         c.save(); c.shadowColor = 'rgba(51,150,255,.35)'; c.shadowBlur = 26;
         c.fillStyle = 'rgba(8,26,122,.8)'; _locRR(c, xx, y, w, h, 26); c.fill(); c.restore();
         c.save(); c.strokeStyle = 'rgba(120,190,255,.5)'; c.lineWidth = 2; _locRR(c, xx + 1, y + 1, w - 2, h - 2, 26); c.stroke(); c.restore();
         _locTesto(c, ico, xx + 58, y + h / 2, '56px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif', '#fff', 'center', 'middle');
         _locTesto(c, lab, xx + 112, y + 46, MONT(700, 28), '#bcd6ff', 'left');
-        if(lab.startsWith('Valida') && /^\d{2}\/\d{2}\/\d{4}$/.test(val)){
+        if(xx === 552 && /^\d{2}\/\d{2}\/\d{4}$/.test(val)){
           _locTesto(c, val.slice(0, 5), xx + 112, y + 112, MONT(900, 56), '#ffffff', 'left');
           _locTesto(c, val.slice(5), xx + 112 + _locLargh(c, val.slice(0, 5), MONT(900, 56)), y + 112, MONT(800, 32), '#ffffff', 'left');
         } else {
@@ -4259,6 +4335,7 @@
     const scad = sc => (sc && sc !== '—') ? `📅 Offerta valida fino al *${sc}*` : '';
     if(!d.business){
       const ico = { '3p':'📶📺', wifi:'📶', tv:'📺' }[l.cat] || '📺';
+      if(d.cliente) r.push(`Ciao ${d.cliente}! Ecco la tua offerta Sky su misura 👇`, '');
       if(d.blackFriday) r.push('🖤 *BLACK FRIDAY SKY* 🖤');
       r.push(`${ico} *${d.nomi.join(' + ')}*`);
       r.push(`a soli *${euro(d.prezzo)}/mese*${d.durata ? ' ' + d.durata : ''}!`);
@@ -4267,11 +4344,15 @@
         const bf = d.blackFriday.testo || '1 anno di Amazon Prime offerto da Sky';
         r.push(`🎁 In più *${bf}*${/sky/i.test(bf) ? '' : ' offerto da Sky'}!`);
       }
+      if(d.dettaglio){
+        r.push('', '🧾 *Dettaglio prezzo mensile*');
+        d.dettaglio.forEach(([lab, v], i) => r.push(`• ${lab}: ${i ? '+' : ''}${euro(v)}`));
+      }
       r.push('');
       if(d.extra) r.push('✅ ' + d.extra);
       const a = d.attivazione || {};
       if(a.testo && a.testo !== '—') r.push(`⚙️ Attivazione ${a.testo}${a.nota ? ' (' + a.nota + ')' : ''}`);
-      const sc = scad(d.scadenza); if(sc) r.push(sc);
+      const sc = d.scadLab ? `📅 ${d.scadLab} ${d.scadenza}` : scad(d.scadenza); if(sc) r.push(sc);
       r.push('', '📍 Passa in negozio o rispondi a questo messaggio per attivarla!');
     } else {
       const nome = d.titolo.join(' ').replace(/\s+/g, ' ');
@@ -4327,6 +4408,62 @@
   }
   function _waStato(msg){ const st = qs('#waStato'); if(st) st.textContent = msg; }
 
+  // ===================== LOCANDINA PREVENTIVO =====================
+  // Dal risultato del comparatore (solo privati): stessa grafica delle
+  // locandine automatiche, con prezzo totale, dettaglio e nome del cliente.
+  let _prevBase = null, _prevLoc = null, _prevCliente = '';
+  const PREV_NOME = { sport:'Sky Sport', cinema:'Sky Cinema', calcio:'Sky Calcio', kids:'Sky Kids', uhd:'UHD 4K' };
+  function _prevVoce(s){
+    const m = String(s || '').match(/^(.*?)\s+\+?(\d+(?:[.,]\d+)?)€$/);
+    if(!m) return null;
+    const lab = m[1].trim();
+    return [({ Sport:'Sky Sport', Cinema:'Sky Cinema', Calcio:'Sky Calcio', Kids:'Sky Kids', 'UHD/4K':'UHD 4K' })[lab] || lab,
+            Number(m[2].replace(',', '.'))];
+  }
+  function _locandinaPreventivo(){
+    const { best, off, nf } = _prevBase;
+    const listino = best.isPromo === false;
+    const cat = off === 'wifi_tv' ? '3p' : (off === 'wifi' ? 'wifi' : 'tv');
+    const ha = k => ['included', 'includedSelected', 'extraPackIds'].some(c => (best[c] || []).includes(k));
+    const pacchetti = cat === 'wifi' ? [] : ['sport', 'cinema', 'calcio', 'kids', 'uhd'].filter(ha);
+    const netflix = cat !== 'wifi' && (!!best.includesNetflixBase || (!!nf && nf !== 'none'));
+    const nomi = [...(cat === 'tv' ? [] : ['Sky WiFi']), ...(cat === 'wifi' ? [] : ['Sky TV']),
+                  ...pacchetti.map(k => PREV_NOME[k]), ...(netflix ? ['Netflix'] : [])];
+    const riquadri = cat === 'wifi' ? ['modem']
+      : [...(cat === '3p' ? ['wifi'] : []), 'skytv', ...pacchetti.filter(k => LOC_IMG[k]), ...(netflix ? ['netflix'] : [])].slice(0, 4);
+    const fasi = Array.isArray(best.phases) && best.phases.length > 1 ? best.phases : null;
+    let righe;
+    if(listino) righe = String(best.note || '').split(' · ').map(_prevVoce).filter(Boolean);
+    else {
+      const basePrezzo = fasi ? fasi[0].price : best.priceValue;
+      righe = [['Promo ' + _locNomi(best).join(' + '), basePrezzo], ...(best.breakdown || []).map(_prevVoce).filter(Boolean)];
+    }
+    let scadenza = _locScadenza(best), scadLab = null;
+    if(scadenza === '—'){ scadLab = 'Preventivo del'; scadenza = new Date().toLocaleDateString('it-IT', { day:'2-digit', month:'2-digit', year:'numeric' }); }
+    const of = best.coverage3P === 'Open Fiber' || best.coverageWifi === 'Open Fiber';
+    const cliente = _prevCliente || null;
+    return { cat, titolo: 'Preventivo · ' + (cliente || nomi.join(' + ')),
+      dati: { preventivo: true, cliente, nomi, riquadri,
+        prezzo: Number(best.totalMonthly ?? best.priceValue),
+        durata: listino ? 'prezzo di listino' : _locDurata(best),
+        poi: fasi ? { prezzo: Number((fasi[1].price + (best.extra || 0)).toFixed(2)), testo: `per i restanti ${fasi[1].months} mesi` } : null,
+        dettaglio: righe.length > 1 ? righe : null,
+        extra: of ? 'Copertura Open Fiber' : null,
+        attivazione: _locAttivazione(best.attivazione), scadenza, scadLab, blackFriday: _locBF(best) } };
+  }
+  async function _generaPreventivo(){
+    if(!_prevBase) return;
+    const l = _locandinaPreventivo();
+    const chiave = JSON.stringify(l.dati);
+    if(!_locCache[chiave]) _locCache[chiave] = await _disegnaLocandina(l.dati);
+    if(_prevLoc) delete _waModificati[_prevLoc.title];
+    _prevLoc = { title: l.titolo, preventivo: true, data: _locCache[chiave], testo: _testoWhatsApp(l),
+      filename: 'Sky - ' + l.titolo.replace(/[^0-9A-Za-zÀ-ÿ +.-]/g, ' ').replace(/\s+/g, ' ').trim() + '.jpg' };
+    const i = POSTERS.findIndex(p => p.preventivo);
+    if(i >= 0) POSTERS[i] = _prevLoc; else POSTERS.unshift(_prevLoc);
+    buildDots(); renderSlide();
+  }
+
   const POSTERS = POSTERS_FISSE.slice();
   const _locCache = {};
   let _locCoda = Promise.resolve();
@@ -4343,13 +4480,23 @@
           nuove.push({ title: l.titolo, auto: true, data: _locCache[chiave], testo: _testoWhatsApp(l),
             filename: 'Sky - ' + l.titolo.replace(/[^0-9A-Za-zÀ-ÿ +.-]/g, ' ').replace(/\s+/g, ' ').trim() + '.jpg' });
         }
-        POSTERS.splice(0, POSTERS.length, ...nuove, ...POSTERS_FISSE);
+        POSTERS.splice(0, POSTERS.length, ...(_prevLoc ? [_prevLoc] : []), ...nuove, ...POSTERS_FISSE);
         if(sliderIdx >= POSTERS.length) sliderIdx = 0;
         buildDots(); renderSlide();
       } catch(e){ console.error('[Locandine automatiche]', e); }
     });
     return _locCoda;
   }
+  // nome cliente del preventivo: ridisegno la locandina mentre si scrive
+  const _waCliente = qs('#waCliente');
+  let _prevTimer = null;
+  if(_waCliente) _waCliente.addEventListener('input', () => {
+    clearTimeout(_prevTimer);
+    _prevTimer = setTimeout(() => {
+      _prevCliente = _waCliente.value.replace(/\s+/g, ' ').trim();
+      _locCoda = _locCoda.then(_generaPreventivo).catch(e => console.error('[Preventivo]', e));
+    }, 450);
+  });
 
   const sliderImg     = qs('#sliderImg');
   const sliderTitle   = qs('#sliderTitle');
@@ -4425,6 +4572,7 @@
       }
     }
     if(sliderCounter) sliderCounter.textContent = `${sliderIdx+1} di ${POSTERS.length}`;
+    const _cb = qs('#waClienteBox'); if(_cb) _cb.hidden = !p.preventivo;
     _waMostra();
     qsa('#sliderDots .slider-dot').forEach((d, i)=>{
       d.classList.toggle('active', i === sliderIdx);
@@ -4586,8 +4734,89 @@
     const pngBlob = await _dataUrlToPngBlob(dataUrl);
     await navigator.clipboard.write([ new ClipboardItem({ 'image/png': pngBlob }) ]);
   }
-  function _openWhatsAppWeb(){
-    return window.open('https://web.whatsapp.com/', '_blank', 'noopener,noreferrer');
+  // Desktop: provo prima l'app WhatsApp installata (whatsapp://), se non risponde apro WhatsApp Web.
+  // Il browser non può sapere a priori se l'app c'è: la rilevo dal fatto che la pagina perde il focus.
+  const _WA_PREF_KEY = 'promosky_wa_desktop';  // 'app' | 'web'
+  function _waPref(){ try { return localStorage.getItem(_WA_PREF_KEY); } catch(e){ return null; } }
+  function _waSetPref(v){ try { localStorage.setItem(_WA_PREF_KEY, v); } catch(e){} }
+  function _waUrl(tipo, testo){
+    const q = testo ? '?text=' + encodeURIComponent(testo) : '';
+    return tipo === 'app' ? 'whatsapp://send' + q : 'https://web.whatsapp.com/send' + q;
+  }
+  function _openWhatsAppWeb(testo){
+    return window.open(_waUrl('web', testo), '_blank', 'noopener,noreferrer') || null;
+  }
+  function _lanciaAppWhatsApp(testo, attesa){
+    return new Promise(resolve => {
+      let finito = false, timer = null, iframe = null;
+      const fine = esito => {
+        if(finito) return; finito = true;
+        window.removeEventListener('blur', onBlur);
+        document.removeEventListener('visibilitychange', onVis);
+        clearTimeout(timer);
+        if(iframe) setTimeout(() => iframe.remove(), 500);
+        resolve(esito);
+      };
+      const onBlur = () => fine(true);
+      const onVis  = () => { if(document.hidden) fine(true); };
+      window.addEventListener('blur', onBlur);
+      document.addEventListener('visibilitychange', onVis);
+      const url = _waUrl('app', testo);
+      if(/Firefox\//.test(navigator.userAgent)){
+        // Firefox mostrerebbe una pagina d'errore se l'app non c'è: uso un iframe nascosto
+        iframe = document.createElement('iframe');
+        iframe.style.cssText = 'display:none';
+        document.body.appendChild(iframe);
+        try { iframe.contentWindow.location.href = url; } catch(e){}
+      } else {
+        const a = document.createElement('a'); a.href = url; a.rel = 'noopener';
+        document.body.appendChild(a); a.click(); a.remove();
+      }
+      timer = setTimeout(() => fine(false), attesa || 1800);
+    });
+  }
+  function _waToast(html, azioni){
+    document.querySelectorAll('.wa-toast').forEach(t => t.remove());
+    const t = document.createElement('div');
+    t.className = 'wa-toast'; t.setAttribute('role', 'status');
+    t.innerHTML = '<button type="button" class="wt-chiudi" aria-label="Chiudi">×</button><div>' + html + '</div>';
+    if(azioni && azioni.length){
+      const box = document.createElement('div'); box.className = 'wt-azioni';
+      azioni.forEach(a => {
+        const b = document.createElement('button'); b.type = 'button'; b.textContent = a.testo;
+        if(a.pri) b.className = 'pri';
+        b.addEventListener('click', () => { t.remove(); a.fn(); });
+        box.appendChild(b);
+      });
+      t.appendChild(box);
+    }
+    t.querySelector('.wt-chiudi').addEventListener('click', () => t.remove());
+    // dentro un <dialog> aperto, altrimenti resterebbe sotto la finestra modale
+    const dlg = [...document.querySelectorAll('dialog[open]')].pop();
+    (dlg || document.body).appendChild(t);
+    setTimeout(() => t.remove(), 20000);
+  }
+  // Apre WhatsApp su desktop: app se disponibile, altrimenti Web. Ritorna 'app' | 'web' | 'bloccato'.
+  async function _apriWhatsAppDesktop(testo){
+    const pref = _waPref();
+    if(pref === 'web'){
+      return _openWhatsAppWeb(testo) ? 'web' : 'bloccato';
+    }
+    const ok = await _lanciaAppWhatsApp(testo, pref === 'app' ? 2500 : 1800);
+    if(ok){ _waSetPref('app'); return 'app'; }
+    if(pref === 'app') return 'app?';
+    _waSetPref('web');
+    return _openWhatsAppWeb(testo) ? 'web' : 'bloccato';
+  }
+  function _waToastEsito(esito, testo, msg){
+    const tasto = navigator.platform && /Mac/i.test(navigator.platform) ? '⌘+V' : 'Ctrl+V';
+    const web = { testo:'Apri WhatsApp Web', pri:true, fn:() => { _waSetPref('web'); _openWhatsAppWeb(testo); } };
+    const app = { testo:'Ho l’app: apri l’app', fn:() => { _waSetPref('app'); _lanciaAppWhatsApp(testo, 2500); } };
+    const corpo = msg.replace(/\{TASTO\}/g, '<b>' + tasto + '</b>');
+    if(esito === 'app')      _waToast('🟢 <b>App WhatsApp aperta.</b> ' + corpo, [{ ...web, pri:false, testo:'Non si è aperta? Usa WhatsApp Web' }]);
+    else if(esito === 'app?') _waToast('⏳ Sto aprendo l’app WhatsApp… ' + corpo, [{ ...web, testo:'Non si apre? Usa WhatsApp Web' }]);
+    else if(esito === 'web') _waToast('🌐 <b>WhatsApp Web aperto</b> in una nuova scheda. ' + corpo, [app]);
+    else                     _waToast('⚠️ Il browser ha bloccato la nuova scheda. ' + corpo, [web, app]);
   }
   function _isMobileDevice(){
     // Preferisco userAgentData quando disponibile (Chromium)
@@ -4623,18 +4852,23 @@
         console.warn('[Share] mobile Web Share fallito, uso fallback:', e);
       }
     }
-    // DESKTOP: apro subito WhatsApp Web (dentro user gesture, no popup block)
-    // poi copio l'immagine negli appunti
-    const waWin = _openWhatsAppWeb();
-    try {
-      await _copyImageToClipboard(poster.data);
-      alert('✅ Immagine copiata negli appunti + WhatsApp Web aperto in nuova scheda.\n\nSeleziona il contatto e premi Cmd+V (Mac) o Ctrl+V (Windows) nella chat per incollare la locandina.\n\nPoi torna qui e premi «📋 Copia testo» per incollare il messaggio come didascalia.');
-    } catch(err){
-      console.warn('[Share] clipboard fallito, fallback download:', err);
+    // DESKTOP: copio la locandina negli appunti (finché la pagina ha il focus),
+    // poi apro l'app WhatsApp se installata, altrimenti WhatsApp Web, con il testo + firma già nel messaggio.
+    const btn = qs('#shareCurrentBtn'); if(btn) btn.disabled = true;
+    let copiata = true;
+    try { await _copyImageToClipboard(poster.data); }
+    catch(err){
+      console.warn('[Share] clipboard fallito, scarico il file:', err);
+      copiata = false;
       triggerDownload(poster.data, poster.filename);
-      alert('⚠️ Il tuo browser non permette la copia diretta negli appunti.\n\nHo scaricato l\'immagine e aperto WhatsApp Web: trascina il file scaricato nella chat.');
     }
-    if(!waWin) alert('⚠️ Sembra che i popup siano bloccati. Abilita i popup per questo sito e riprova.');
+    try {
+      const esito = await _apriWhatsAppDesktop(testo);
+      _waToastEsito(esito, testo, copiata
+        ? 'Scegli il contatto: il testo con la firma è già nel messaggio. Premi {TASTO} nella chat per incollare la locandina, poi invia.'
+        : 'Scegli il contatto: il testo con la firma è già nel messaggio. La locandina è stata scaricata: trascinala nella chat.');
+      _waStato(copiata ? '✅ Locandina copiata negli appunti' : '⬇️ Locandina scaricata');
+    } finally { if(btn) btn.disabled = false; }
   }
   async function shareAllViaWhatsApp(btn){
     // MOBILE: Web Share con files multipli
@@ -4651,14 +4885,13 @@
           return;
         }
       } catch(e){
-        if(e.name === 'AbortError'){ if(btn){ btn.disabled=false; btn.textContent='📤 Invia tutte WhatsApp'; } return; }
+        if(e.name === 'AbortError'){ if(btn){ btn.disabled=false; btn.textContent='📤 Invia tutte'; } return; }
         console.warn('[ShareAll] mobile Web Share fallito, uso fallback:', e);
       } finally {
-        if(btn){ btn.disabled = false; btn.textContent = '📤 Invia tutte WhatsApp'; }
+        if(btn){ btn.disabled = false; btn.textContent = '📤 Invia tutte'; }
       }
     }
-    // DESKTOP: apro subito WA Web, poi scarico tutte le locandine
-    const waWin = _openWhatsAppWeb();
+    // DESKTOP: scarico tutte le locandine, poi apro l'app WhatsApp (o WhatsApp Web)
     if(btn){ btn.disabled = true; }
     try {
       for(let i=0; i<POSTERS.length; i++){
@@ -4666,14 +4899,15 @@
         triggerDownload(POSTERS[i].data, POSTERS[i].filename);
         await new Promise(r=>setTimeout(r, 300));
       }
-      alert('✅ Scaricate ' + POSTERS.length + ' locandine + WhatsApp Web aperto in nuova scheda.\n\nSeleziona il contatto e trascina i file dalla cartella Download nella chat (o selezionali tutti insieme e trascinali in un colpo).');
+      if(btn) btn.textContent = 'Apro WhatsApp…';
+      const esito = await _apriWhatsAppDesktop('');
+      _waToastEsito(esito, '', 'Ho scaricato ' + POSTERS.length + ' locandine: scegli il contatto e trascinale dalla cartella Download nella chat.');
     } catch(e){
       console.error('[ShareAll]', e);
       alert('Errore durante il download: ' + (e && e.message ? e.message : e));
     } finally {
-      if(btn){ btn.disabled = false; btn.textContent = '📤 Invia tutte WhatsApp'; }
+      if(btn){ btn.disabled = false; btn.textContent = '📤 Invia tutte'; }
     }
-    if(!waWin) alert('⚠️ Sembra che i popup siano bloccati. Abilita i popup per questo sito e riprova.');
   }
   const shareCurrentBtn = qs('#shareCurrentBtn');
   if(shareCurrentBtn){
@@ -4911,6 +5145,27 @@
   qs('#promoDlgCloseBottom').addEventListener('click', chiudiPromo);
   // click sullo sfondo scuro
   promoDlg.addEventListener('click', e => { if(e.target === promoDlg) chiudiPromo(); });
+
+  const _prevBtn = qs('#preventivoLocBtn');
+  if(_prevBtn) _prevBtn.addEventListener('click', async () => {
+    if(!lastBest) return;
+    _prevBase = { best: { ...lastBest }, off: state.off, nf: state.nf };
+    _prevCliente = '';
+    const ci = qs('#waCliente'); if(ci) ci.value = '';
+    const etichetta = _prevBtn.innerHTML;
+    _prevBtn.disabled = true; _prevBtn.textContent = 'Preparo la locandina…';
+    try {
+      await (_locCoda = _locCoda.then(_generaPreventivo));
+      qs('#promoBtn').click();
+      _mostraSezionePromo('locandine');
+      await _locCoda;
+      sliderIdx = Math.max(0, POSTERS.findIndex(p => p.preventivo));
+      renderSlide();
+    } catch(e){
+      console.error('[Preventivo]', e);
+      alert('Non riesco a creare la locandina: ' + (e && e.message ? e.message : e));
+    } finally { _prevBtn.disabled = false; _prevBtn.innerHTML = etichetta; }
+  });
 
   qs('#tipoCliente').addEventListener('change', e=>{
     state.tipo = e.target.value;
@@ -6231,6 +6486,7 @@
   function renderResult(r){
     // l'etichetta Black Friday si riaccende solo sulle offerte che la prevedono
     const _bf = qs('#bfBadge'); if(_bf){ _bf.hidden = true; _bf.innerHTML = ''; }
+    const _pb = qs('#preventivoLocBtn'); if(_pb) _pb.hidden = true;
     const noRes = qs('#noResult');
     const res   = qs('#result');
     const contractCta = qs('#contractCta');
@@ -6620,6 +6876,9 @@
 
     lastBest = best;
     setupGlassVisibility(best);
+    // locandina preventivo: per ora solo offerte privati
+    const _pbOk = qs('#preventivoLocBtn');
+    if(_pbOk) _pbOk.hidden = !(state.tipo !== 'business' && ['only_tv', 'wifi', 'wifi_tv'].includes(state.off));
 
     res.scrollIntoView({behavior:'smooth', block:'start'});
   }
