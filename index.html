@@ -3758,6 +3758,24 @@
     c.font = font; c.fillStyle = colore; c.textAlign = allinea; c.textBaseline = base; c.fillText(t, x, y);
   }
   function _locLargh(c, t, font){ c.font = font; return c.measureText(t).width; }
+  // Calendario disegnato con giorno e mese veri della scadenza:
+  // l'emoji 📅 su iPhone/Mac mostra sempre "JUL 17", fuori luogo accanto alla data.
+  const LOC_MESI = ['GEN', 'FEB', 'MAR', 'APR', 'MAG', 'GIU', 'LUG', 'AGO', 'SET', 'OTT', 'NOV', 'DIC'];
+  function _locCalendario(c, cx, cy, s, data){
+    const m = String(data || '').match(/^(\d{2})\/(\d{2})\//);
+    const giorno = m ? String(Number(m[1])) : '', mese = m ? (LOC_MESI[Number(m[2]) - 1] || '') : '';
+    const w = s, h = s * 1.04, x = cx - w / 2, y = cy - h / 2, r = s * .18, fascia = h * .32;
+    const F = (peso, px) => `${peso} ${px}px LocMont, "Arial Black", Arial, sans-serif`;
+    c.save(); c.shadowColor = 'rgba(0,0,0,.35)'; c.shadowBlur = s * .25; c.shadowOffsetY = s * .06;
+    c.fillStyle = '#ffffff'; _locRR(c, x, y, w, h, r); c.fill(); c.restore();
+    c.save(); _locRR(c, x, y, w, h, r); c.clip();
+    const g = c.createLinearGradient(0, y, 0, y + fascia); g.addColorStop(0, '#ff3b5c'); g.addColorStop(1, '#e6007e');
+    c.fillStyle = g; c.fillRect(x, y, w, fascia); c.restore();
+    c.fillStyle = '#0b1a5c';
+    [.3, .7].forEach(k => { _locRR(c, x + w * k - s * .045, y - s * .08, s * .09, s * .2, s * .045); c.fill(); });
+    if(mese) _locTesto(c, mese, cx, y + fascia / 2 + s * .015, F(800, Math.round(s * .2)), '#ffffff', 'center', 'middle');
+    if(giorno) _locTesto(c, giorno, cx, y + fascia + (h - fascia) / 2 + s * .03, F(900, Math.round(s * .44)), '#0b1a5c', 'center', 'middle');
+  }
   const _locEuro = n => Number(n).toFixed(2).replace('.', ',');
 
   // "Attivazione Sky WiFi 0€, Stream 19€" -> { testo:'GRATIS', nota:'Sky WiFi · TV 19€' }
@@ -3947,11 +3965,13 @@
         c.save(); c.shadowColor = 'rgba(51,150,255,.35)'; c.shadowBlur = 26;
         c.fillStyle = 'rgba(8,26,122,.8)'; _locRR(c, xx, y, w, h, 26); c.fill(); c.restore();
         c.save(); c.strokeStyle = 'rgba(120,190,255,.5)'; c.lineWidth = 2; _locRR(c, xx + 1, y + 1, w - 2, h - 2, 26); c.stroke(); c.restore();
-        _locTesto(c, ico, xx + 58, y + h / 2, '56px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif', '#fff', 'center', 'middle');
+        if(ico === '📅') _locCalendario(c, xx + 58, y + h / 2 + 4, 66, val);
+        else _locTesto(c, ico, xx + 58, y + h / 2, '56px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif', '#fff', 'center', 'middle');
         _locTesto(c, lab, xx + 112, y + 46, MONT(700, 28), '#bcd6ff', 'left');
-        if(xx === 552 && /^\d{2}\/\d{2}\/\d{4}$/.test(val)){
-          _locTesto(c, val.slice(0, 5), xx + 112, y + 112, MONT(900, 56), '#ffffff', 'left');
-          _locTesto(c, val.slice(5), xx + 112 + _locLargh(c, val.slice(0, 5), MONT(900, 56)), y + 112, MONT(800, 32), '#ffffff', 'left');
+        if(xx === 552){
+          // data tutta nella stessa misura, ristretta solo se non entra nel riquadro
+          let df = 56; while(_locLargh(c, val, MONT(900, df)) > w - 136 && df > 34) df -= 2;
+          _locTesto(c, val, xx + 112, y + 112, MONT(900, df), '#ffffff', 'left');
         } else {
           c.save(); if(verde){ c.shadowColor = 'rgba(54,240,138,.6)'; c.shadowBlur = 16; }
           _locTesto(c, val, xx + 112, y + 112, MONT(900, 56), verde ? '#36f08a' : '#ffffff', 'left'); c.restore();
@@ -4230,7 +4250,8 @@
         const xx = X + k * (cw + 18), cx = xx + cw / 2;
         c.fillStyle = 'rgba(255,255,255,.07)'; _locRR(c, xx, y, cw, 210, 26); c.fill();
         c.save(); c.strokeStyle = 'rgba(255,255,255,.2)'; c.lineWidth = 1.5; _locRR(c, xx + .5, y + .5, cw - 1, 209, 26); c.stroke(); c.restore();
-        _locTesto(c, ico, cx, y + 46, EMOJI(46), '#fff', 'center', 'middle');
+        if(ico === '📅') _locCalendario(c, cx, y + 48, 52, val);
+        else _locTesto(c, ico, cx, y + 46, EMOJI(46), '#fff', 'center', 'middle');
         _locTesto(c, lab, cx, y + 98, MONT(700, 24), '#c9d0ff', 'center', 'middle');
         let vf = 38; while(_locLargh(c, val, MONT(900, vf)) > cw - 24 && vf > 22) vf -= 2;
         _locTesto(c, val, cx, y + 140, MONT(900, vf), /gratis|inclus/i.test(val) ? '#36f08a' : '#ffffff', 'center', 'middle');
