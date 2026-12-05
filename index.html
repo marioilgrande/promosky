@@ -7825,7 +7825,8 @@
       coverage3P: lastBest.coverage3P,
       coverageWifi: lastBest.coverageWifi,
       ivaEsclusa: !!lastBest.ivaEsclusa,
-      unaTantum: !!lastBest.unaTantum
+      unaTantum: !!lastBest.unaTantum,
+      wifiCodice: lastBest.wifiCodice || ''
     };
   }
 
@@ -8153,6 +8154,25 @@
       } catch(e) {}
     };
 
+    // Il modello arriva con alcune caselle gia' spuntate (persona fisica,
+    // maschio, "linea attiva con mantenimento numero", canale installatore):
+    // le tolgo tutte e spunto solo cio' che serve. Il canale resta installatore.
+    form.getFields().forEach(fld => {
+      if(fld && typeof fld.uncheck === 'function' && typeof fld.isChecked === 'function'){
+        try { fld.uncheck(); } catch(e) {}
+      }
+    });
+    chk('installatore');
+
+    // Sesso dal codice fiscale (giorno di nascita > 40 = donna, anche con omocodia)
+    const sesso = (() => {
+      const c = String(f.c_cf || '').trim().toUpperCase();
+      if(!/^[A-Z]{6}[0-9LMNPQRSTUV]{2}[A-EHLMPR-T][0-9LMNPQRSTUV]{2}[A-Z][0-9LMNPQRSTUV]{3}[A-Z]$/.test(c)) return null;
+      const gg = c.slice(9, 11).split('').map(ch => /\d/.test(ch) ? ch : String('LMNPQRSTUV'.indexOf(ch))).join('');
+      return Number(gg) > 40 ? 'F' : 'M';
+    })();
+    if(sesso === 'M') chk('maschio'); else if(sesso === 'F') chk('femmina');
+
     // Anagrafica
     set('Nome',          f.c_nome);
     set('cognome',       f.c_cognome);
@@ -8196,62 +8216,74 @@
       if(_bicDaCampi(f)) set('banca', 'BIC ' + _bicDaCampi(f));
       set('cognome nome',        ((f.c_cognome||'') + ' ' + (f.c_nome||'')).trim());
       set('cod fiscale p3',      f.c_cf);
+      if(sesso === 'M') chk('m p3'); else if(sesso === 'F') chk('f p3');
       set('via piazza loc',      ((f.c_indirizzo||'') + ', ' + (f.c_citta||'') + ' ' + (f.c_cap||'')).trim());
       set('luogo data nascita',  ((f.c_luogo_nascita||'') + ' ' + (formatIT(f.c_data_nascita)||'')).trim());
     }
 
     // Offerta corrente
     const off = s.off;
+    // 3P Ufficio: questo modulo e' il contratto della parte Sky WiFi Business
+    // (la parte TV va sul modulo Ufficio)
+    const is3PUff = off === '3p_ufficio';
     const hasTv   = ['only_tv','wifi_tv','wifi_tv_glass'].includes(off);
-    const hasWifi = ['wifi','wifi_tv','wifi_tv_glass'].includes(off);
+    const hasWifi = ['wifi','wifi_tv','wifi_tv_glass'].includes(off) || is3PUff;
 
-    if(hasTv){ chk('Paytv'); chk('sky tv 2'); }
+    if(hasTv){ chk('Paytv'); chk('sky tv 2'); chk('Profilo sky smart'); }
 
-    const tvSel = new Set(s.tv || []);
-    const inc   = new Set((b && b.included) || []);
-    const all   = new Set([...tvSel, ...inc]);
+    // Pacchetti e Netflix solo se l'offerta ha la TV: scegliendo poi Sky WiFi
+    // i pacchetti selezionati prima restano in memoria e finivano nel PDF
+    if(hasTv){
+      const tvSel = new Set(s.tv || []);
+      const inc   = new Set((b && b.included) || []);
+      const all   = new Set([...tvSel, ...inc]);
 
-    if(all.has('sport'))  chk('sky sport');
-    if(all.has('cinema')) chk('sky cinema');
-    if(all.has('calcio')) chk('sky calcio');
-    if(all.has('kids'))   chk('sky kids');
-    if(all.has('uhd'))    chk('ultra hd');
+      if(all.has('sport'))  chk('sky sport');
+      if(all.has('cinema')) chk('sky cinema');
+      if(all.has('calcio')) chk('sky calcio');
+      if(all.has('kids'))   chk('sky kids');
+      if(all.has('uhd'))    chk('ultra hd');
 
-    // Netflix
-    let nf = s.nf;
-    if((nf === 'none' || !nf) && b && b.includesNetflixBase) nf = 'base';
-    if(nf === 'base')     chk('IP - Netflix Base con pubblicita');
-    else if(nf === 'standard') chk('IP - Netflix Standard');
-    else if(nf === 'premium')  chk('IP - Netflix Premium');
+      let nf = s.nf;
+      if((nf === 'none' || !nf) && b && b.includesNetflixBase) nf = 'base';
+      if(nf === 'base')     chk('IP - Netflix Base con pubblicita');
+      else if(nf === 'standard') chk('IP - Netflix Standard');
+      else if(nf === 'premium')  chk('IP - Netflix Premium');
+    }
 
     // WiFi
     if(hasWifi){
       chk('internet');
-      if(s.voce === 'consumo') chk('consumo');
-      else if(s.voce === 'unlimited') chk('unlimited');
+      // Modem Sky WiFi Hub: sempre "Si"
+      chk('si modem');
+      // WiFi Business (3P Ufficio): voce Unlimited inclusa
+      const voce = is3PUff ? 'unlimited' : s.voce;
+      if(voce === 'consumo') chk('consumo');
+      else if(voce === 'unlimited') chk('unlimited');
 
       if(f.w_linea === 'nuova'){
         chk('nuova linea');
       } else if(f.w_linea === 'mantengo'){
         chk('esistente');
         set('numero da migrare', f.w_numero);
+        // "Codice migrazione di provenienza VOCE"
+        set('cod voce', String(f.w_migrazione || '').trim().toUpperCase());
       }
 
-      // Copertura: per wifi → coverageWifi; per wifi_tv → coverage3P
-      const cov = (off === 'wifi') ? s.coverageWifi : s.coverage3P;
+      // Copertura Open Fiber = Fibra100% (FTTH). Sulla Standard (rete Fastweb)
+      // la tecnologia FTTC/FTTH dipende dall'indirizzo: resta da spuntare a mano.
+      const cov = is3PUff ? s.office3PCoverage : (off === 'wifi') ? s.coverageWifi : s.coverage3P;
       if(cov === 'of') chk('fibra');
-      else if(cov === 'fc') chk('fttc');
     }
 
-    // Codice offerta (lasciato vuoto su 'cod voce' per scelta — il codice va in 'Testo sky smart')
-    // set('cod voce', ...);  // disattivato
-
     // Codice offerta scritto in alto sul template, accanto a "Profilo Sky Smart"
-    if(b && b.codice) set('Testo sky smart', String(b.codice));
+    // (per il 3P Ufficio solo il codice della parte WiFi)
+    let codiceOff = b && b.codice ? String(b.codice) : '';
+    if(is3PUff) codiceOff = (b && b.wifiCodice) || ((codiceOff.match(/WiFi:\s*(\d+)/) || [])[1]) || '';
+    if(codiceOff) set('Testo sky smart', codiceOff);
 
-    // Decoder: sempre 1, Sky Stream
-    chk('1');
-    chk('sky stream');
+    // Decoder Sky Stream solo se c'e' la TV (le caselle 1-4 sono gli Sky Q Mini)
+    if(hasTv) chk('sky stream');
 
     // Riduco font size dei campi testo per evitare tagli su valori lunghi
     try {
