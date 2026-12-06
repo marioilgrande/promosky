@@ -7056,8 +7056,10 @@
     const priceDetailEl = qs('#priceDetail');
     if (Array.isArray(best.phases) && best.phases.length){
       priceDetailEl.style.display = 'block';
+      // ogni fase comprende anche pacchetti/Netflix aggiunti alla promo
+      const _extraFasi = Number(best.extra) || 0;
       priceDetailEl.textContent = best.phases
-        .map(ph => `${formatEUR(ph.price)} x ${ph.months} mesi`)
+        .map(ph => `${formatEUR(Number((Number(ph.price) + _extraFasi).toFixed(2)))} x ${ph.months} mesi`)
         .join(' · poi ');
     } else {
       priceDetailEl.style.display = 'none';
