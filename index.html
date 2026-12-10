@@ -1338,20 +1338,20 @@
             <span class="pgroup-icon">🛜</span>
             <div>
               <div class="pgroup-title">Sky WiFi (Only)</div>
-              <div class="pgroup-sub">Durata 12 mesi · Attivazione 0€ · Prorogata solo oggi, no backlog</div>
+              <div class="pgroup-sub">Durata 12 mesi · Backlog 2 giorni</div>
             </div>
           </div>
           <ul class="pgroup-list">
             <li class="poffer">
               <div class="poffer-top">
                 <div class="poffer-name">Copertura Standard</div>
-                <div class="poffer-price"><span class="po-price">22,90€</span><span class="po-unit">/mese</span></div>
+                <div class="poffer-price"><span class="po-price">25,90€</span><span class="po-unit">/mese</span></div>
               </div>
               <div class="poffer-tags">
-                <span class="ptag">Attivazione 0€</span>
-                <span class="ptag pcode">Voce a consumo · 1401205</span>
-                <span class="ptag pcode">Voce Unlimited · 1401206</span>
-                <span class="ptag pwarn">Solo oggi 09/12/2026</span>
+                <span class="ptag">Attivazione 29€ anziché 49€</span>
+                <span class="ptag pcode">Voce a consumo · 8122</span>
+                <span class="ptag pcode">Voce Unlimited · 8123</span>
+                <span class="ptag pwarn">Fino al 27/12/2026</span>
               </div>
             </li>
             <li class="poffer">
@@ -1361,9 +1361,9 @@
               </div>
               <div class="poffer-tags">
                 <span class="ptag">Attivazione 0€</span>
-                <span class="ptag pcode">Voce a consumo · 1401205</span>
-                <span class="ptag pcode">Voce Unlimited · 1401206</span>
-                <span class="ptag pwarn">Solo oggi 09/12/2026</span>
+                <span class="ptag pcode">Voce a consumo · 1401189</span>
+                <span class="ptag pcode">Voce Unlimited · 1401190</span>
+                <span class="ptag pwarn">Fino al 27/12/2026</span>
               </div>
             </li>
           </ul>
@@ -1804,7 +1804,7 @@
           <button class="chip" data-group="voce" data-value="unlimited" aria-pressed="false">Voce Unlimited</button>
         </div>
         <div class="muted" style="margin-top:6px;font-size:12px;color:#55637f">
-          La promo Sky WiFi è la stessa per tutte le coperture; cambia solo il <b>codice di attivazione</b> in base alla copertura selezionata.
+          Il <b>codice di attivazione</b> cambia in base alla voce e alla copertura selezionate.
         </div>
       </div>
 
@@ -1836,7 +1836,7 @@
           <option value="of">Open Fiber</option>
         </select>
         <div class="muted" style="margin-top:6px;font-size:12px;color:#55637f">
-          Comunicazione promo unificata; cambia solo il codice di attivazione in base alla copertura selezionata.
+          Canone, attivazione e codice promo possono cambiare tra <b>Standard</b> e <b>Open Fiber</b>: verifica la copertura prima di calcolare.
         </div>
       </div>
 
@@ -3084,14 +3084,14 @@
         id:'WIFI_STD_ATT29',
         coverage:'standard',
         name:'Sky WiFi (Copertura Standard)',
-        priceValue:22.90,
-        attivazione:'0€',
-        codiceVoce:{ consumo:'1401205', unlimited:'1401206' },
+        priceValue:25.90,
+        attivazione:'29€ (anziché 49€)',
+        codiceVoce:{ consumo:'8122', unlimited:'8123' },
         codiceLabels:{ consumo:'Voce a consumo', unlimited:'Voce Unlimited' },
-        scadenza:'09/12/2026 (no backlog)',
+        scadenza:'27/12/2026 (Backlog 2 giorni)',
         durata:'12 mesi',
         noCommitment:false,
-        note:'Promo: Sky WiFi 22,90€/mese per 12 mesi, attivazione 0€. Codici: Voce a consumo 1401205 · Voce Unlimited 1401206. Prorogata SOLO PER OGGI 09/12/2026 (no backlog).'
+        note:'Promo: Sky WiFi 25,90€/mese per 12 mesi su rete Fastweb e FiberCop, attivazione 29€ anziché 49€. Codici: Voce a consumo 8122 · Voce Unlimited 8123 (Unlimited inclusa per 12 mesi). Validità fino al 27/12/2026 (2 giorni di backlog).'
       },
       {
         id:'WIFI_OF',
@@ -3099,11 +3099,11 @@
         name:'Sky WiFi (Copertura Open Fiber)',
         priceValue:22.90,
         attivazione:'0€',
-        codiceVoce:{ consumo:'1401205', unlimited:'1401206' },
-        scadenza:'09/12/2026 (no backlog)',
+        codiceVoce:{ consumo:'1401189', unlimited:'1401190' },
+        scadenza:'27/12/2026 (Backlog 2 giorni)',
         durata:'12 mesi',
         noCommitment:false,
-        note:'Promo: Sky WiFi 22,90€/mese per 12 mesi con attivazione gratuita. Codici: Voce a consumo 1401205 · Voce Unlimited 1401206. Copertura Open Fiber. Prorogata SOLO PER OGGI 09/12/2026 (no backlog).'
+        note:'Promo: Sky WiFi 22,90€/mese per 12 mesi con attivazione gratuita. Codici: Voce a consumo 1401189 · Voce Unlimited 1401190. Copertura Open Fiber. Validità 28/09 – 27/12/2026 (2 giorni di backlog).'
       }
     ],
     businessWifi:[
@@ -4173,7 +4173,7 @@
       out.push({ cat:'wifi', titolo:'Sky WiFi',
         dati:{ nomi:['Sky WiFi'], riquadri:['modem'], prezzo:wStd.priceValue, durata:_locDurata(wStd), attivazione:att,
           scadenza:_locScadenza(wStd),
-          extra: (wOf && Math.abs(wOf.priceValue - wStd.priceValue) >= .005) ? `Con Open Fiber ${_locEuro(wOf.priceValue)}€/mese` : null,
+          extra: (wOf && Math.abs(wOf.priceValue - wStd.priceValue) >= .005) ? `Con Open Fiber ${_locEuro(wOf.priceValue)}€/mese` + (_locAttivazione(wOf.attivazione).testo === 'GRATIS' ? ' · attivazione gratis' : '') : null,
           blackFriday:_locBF(wStd) } });
     }
     // Only TV
